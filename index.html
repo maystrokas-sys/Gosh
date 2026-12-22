@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>الحضور والانصراف بالـ GPS – فرع الشروق</title>
+  <style>
+    :root {
+      --navy: #0d2b45;
+      --navy-light: #163d5f;
+      --orange: #e68a00;
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff;
+      padding: 16px 14px;
+      border-bottom: 4px solid var(--orange);
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(13, 43, 69, 0.15);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: #dbeafe;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(13, 43, 69, 0.04);
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-banner {
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      font-weight: 800;
+      margin-bottom: 12px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .status-banner.in {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .status-banner.out {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .distance-big {
+      font-size: 1.5rem;
+      margin: 4px 0;
+      direction: ltr;
+    }
+
+    .info-line {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.92rem;
+      background: #f8fafc;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-full { width: 100%; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline {
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+
+    .log-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: #fcfdff;
+    }
+
+    .log-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .log-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    .metric-box {
+      background: #f1f5f9;
+      padding: 6px;
+      border-radius: 8px;
+    }
+
+    .metric-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📍 الحضور والانصراف الذكي (GPS)</h1>
+    <p>Family Bed – فرع الشروق</p>
+  </header>
+
+  <main class="container">
+    <!-- حالة التتبع الحالية -->
+    <div class="card">
+      <div class="section-title">
+        <span>حالة التتبع المباشر</span>
+        <span id="liveClock" style="font-size:0.84rem;color:var(--muted);direction:ltr;">--:--:--</span>
+      </div>
+
+      <div id="statusBanner" class="status-banner">
+        <div id="statusTitle">⏳ جاري انتظار قراءة GPS...</div>
+        <div id="distanceDisplay" class="distance-big">-- متر</div>
+        <div id="gpsMessage" class="info-line">افتح الصفحة من متصفح Chrome/Safari ووافق على إذن الموقع.</div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-navy" id="btnCheckNow">🔄 فحص الموقع الآن</button>
+        <button type="button" class="btn btn-outline" id="btnToggleWatch">⏸️ إيقاف التتبع</button>
+      </div>
+
+      <div class="grid-2">
+        <button type="button" class="btn btn-green" id="btnManualIn">✅ تسجيل دخول الآن</button>
+        <button type="button" class="btn btn-red" id="btnManualOut">🚪 تسجيل خروج الآن</button>
+      </div>
+    </div>
+
+    <!-- إعدادات موقع الفرع -->
+    <div class="card">
+      <div class="section-title"><span>إعدادات موقع الفرع (Geofence)</span></div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="shopLat">خط العرض (Lat)</label>
+          <input type="text" id="shopLat" placeholder="30.162694" />
+        </div>
+        <div class="form-group">
+          <label for="shopLng">خط الطول (Lng)</label>
+          <input type="text" id="shopLng" placeholder="31.640667" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="enterRadius">مسافة الدخول (متر)</label>
+          <input type="number" id="enterRadius" min="10" step="10" />
+        </div>
+        <div class="form-group">
+          <label for="exitRadius">مسافة الخروج (متر)</label>
+          <input type="number" id="exitRadius" min="100" step="50" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <button type="button" class="btn btn-orange" id="btnSaveSettings">💾 حفظ الإعدادات</button>
+        <button type="button" class="btn btn-outline" id="btnSetCurrentAsShop">📌 تعيين موقعي كالمحل</button>
+      </div>
+    </div>
+
+    <!-- سجل الحضور والانصراف -->
+    <div class="card">
+      <div class="section-title">
+        <span>سجل الحضور والانصراف</span>
+        <button type="button" class="btn btn-outline" id="btnClearLogs" style="padding:4px 10px;font-size:0.78rem;">مسح السجل</button>
+      </div>
+      <div id="logsContainer"></div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast">تم</div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const SETTINGS_KEY = "fb_gps_standalone_settings_v1";
+      const LOGS_KEY = "fb_gps_standalone_logs_v1";
+
+      // إحداثيات فرع الشروق الافتراضية
+      const DEFAULT_SETTINGS = {
+        lat: 30.162694,
+        lng: 31.640667,
+        enterRadius: 100,
+        exitRadius: 1000
+      };
+
+      let settings = loadSettings();
+      let logs = loadLogs();
+      let watchId = null;
+      let isWatching = true;
+      let toastTimer = null;
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_KEY);
+          if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+        } catch (_) {}
+        return { ...DEFAULT_SETTINGS };
+      }
+
+      function saveSettings() {
+        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {}
+      }
+
+      function loadLogs() {
+        try {
+          const raw = localStorage.getItem(LOGS_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (_) {}
+        return {};
+      }
+
+      function saveLogs() {
+        try { localStorage.setItem(LOGS_KEY, JSON.stringify(logs)); } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function formatTime12(dateObj) {
+        let h = dateObj.getHours();
+        const m = String(dateObj.getMinutes()).padStart(2, "0");
+        const s = String(dateObj.getSeconds()).padStart(2, "0");
+        const ap = h >= 12 ? "PM" : "AM";
+        h = h % 12 || 12;
+        return `${String(h).padStart(2, "0")}:${m}:${s} ${ap}`;
+      }
+
+      // تحويل صيغة الدرجات (DMS) إلى أرقام عشرية إن لزم الأمر
+      function parseCoord(val) {
+        const str = String(val || "").trim();
+        const num = Number(str);
+        if (!Number.isNaN(num) && str !== "") return num;
+
+        const dms = str.match(/(\d+)[°\s]+(\d+)['\s]+([\d.]+)["\s]*([NSEW])?/i);
+        if (dms) {
+          let dec = Number(dms[1]) + Number(dms[2]) / 60 + Number(dms[3]) / 3600;
+          const dir = (dms[4] || "").toUpperCase();
+          if (dir === "S" || dir === "W") dec = -dec;
+          return Number(dec.toFixed(6));
+        }
+        return NaN;
+      }
+
+      // حساب المسافة بالمتر بين نقطتين (Haversine formula)
+      function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const toRad = (d) => (d * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 +
+                  Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      }
+
+      function recordAttendance(type, note) {
+        const dKey = todayISO();
+        const now = new Date();
+        const timeStr = formatTime12(now);
+        if (!logs[dKey]) {
+          logs[dKey] = { date: dKey, checkIn: null, checkInTs: null, checkOut: null, checkOutTs: null, note: "" };
+        }
+
+        if (type === "in") {
+          logs[dKey].checkIn = timeStr;
+          logs[dKey].checkInTs = now.getTime();
+          logs[dKey].note = note || "دخول";
+          showToast("✅ تم تسجيل الدخول: " + timeStr);
+        } else if (type === "out") {
+          logs[dKey].checkOut = timeStr;
+          logs[dKey].checkOutTs = now.getTime();
+          logs[dKey].note = note || "خروج";
+          showToast("🚪 تم تسجيل الخروج: " + timeStr);
+        }
+        saveLogs();
+        renderLogs();
+      }
+
+      function calcDuration(inTs, outTs) {
+        if (!inTs || !outTs || outTs < inTs) return "--";
+        const mins = Math.floor((outTs - inTs) / 60000);
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return `${h}س ${m}د`;
+      }
+
+      function renderLogs() {
+        const box = document.getElementById("logsContainer");
+        const keys = Object.keys(logs).sort((a, b) => b.localeCompare(a));
+        if (!keys.length) {
+          box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:16px;">لا توجد سجلات حضور حتى الآن.</div>`;
+          return;
+        }
+        box.innerHTML = keys.map(k => {
+          const item = logs[k];
+          const dur = calcDuration(item.checkInTs, item.checkOutTs);
+          return `
+            <div class="log-item">
+              <div class="log-head">
+                <span>📅 ${item.date}</span>
+                <span style="font-size:0.78rem;color:var(--muted);">${item.note || ""}</span>
+              </div>
+              <div class="log-metrics">
+                <div class="metric-box"><span>الدخول</span><strong>${item.checkIn || "--"}</strong></div>
+                <div class="metric-box"><span>الخروج</span><strong>${item.checkOut || "--"}</strong></div>
+                <div class="metric-box"><span>المدة</span><strong>${dur}</strong></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function handlePosition(pos) {
+        const { latitude, longitude, accuracy } = pos.coords;
+        const dist = calcDistanceMeters(latitude, longitude, settings.lat, settings.lng);
+
+        const banner = document.getElementById("statusBanner");
+        const title = document.getElementById("statusTitle");
+        const distEl = document.getElementById("distanceDisplay");
+        const msgEl = document.getElementById("gpsMessage");
+
+        distEl.textContent = dist >= 1000 ? `${(dist / 1000).toFixed(2)} كم (${dist} م)` : `${dist} متر`;
+        msgEl.textContent = `موقعك الحالي: ${latitude.toFixed(5)}, ${longitude.toFixed(5)} (دقة ±${Math.round(accuracy)} م)`;
+
+        const dKey = todayISO();
+        const todayLog = logs[dKey];
+
+        if (dist <= settings.enterRadius) {
+          banner.className = "status-banner in";
+          title.textContent = "✅ أنت داخل نطاق المحل";
+          if (!todayLog || !todayLog.checkIn) {
+            recordAttendance("in", "دخول تلقائي (GPS)");
+          }
+        } else if (dist >= settings.exitRadius) {
+          banner.className = "status-banner out";
+          title.textContent = "🚪 أنت خارج المحل (ابتعدت أكثر من 1 كم)";
+          if (todayLog && todayLog.checkIn && !todayLog.checkOut) {
+            recordAttendance("out", "خروج تلقائي (GPS)");
+          }
+        } else {
+          banner.className = "status-banner";
+          title.textContent = "🚶 قريب من المحل (بين نطاق الدخول والخروج)";
+        }
+      }
+
+      function handleGeoError(err) {
+        const banner = document.getElementById("statusBanner");
+        const title = document.getElementById("statusTitle");
+        const msgEl = document.getElementById("gpsMessage");
+        banner.className = "status-banner out";
+        title.textContent = "⚠️ تعذر قراءة الموقع (GPS)";
+        if (err.code === 1) msgEl.textContent = "تم رفض إذن الموقع من المتصفح — اسمح بالموقع أو استخدم الأزرار اليدوية بالأسفل.";
+        else if (err.code === 2) msgEl.textContent = "إشارة الـ GPS غير متاحة حالياً.";
+        else if (err.code === 3) msgEl.textContent = "انتهت مهلة تحديد الموقع، اضغط فحص الموقع الآن.";
+        else msgEl.textContent = "حدث خطأ غير معروف في الـ GPS.";
+      }
+
+      function startWatch() {
+        if (!navigator.geolocation) {
+          handleGeoError({ code: 2 });
+          return;
+        }
+        stopWatch();
+        watchId = navigator.geolocation.watchPosition(handlePosition, handleGeoError, {
+          enableHighAccuracy: true,
+          maximumAge: 10000,
+          timeout: 15000
+        });
+        isWatching = true;
+        document.getElementById("btnToggleWatch").textContent = "⏸️ إيقاف التتبع";
+      }
+
+      function stopWatch() {
+        if (watchId !== null) {
+          navigator.geolocation.clearWatch(watchId);
+          watchId = null;
+        }
+        isWatching = false;
+        document.getElementById("btnToggleWatch").textContent = "▶️ تشغيل التتبع";
+      }
+
+      function fillSettingsInputs() {
+        document.getElementById("shopLat").value = settings.lat;
+        document.getElementById("shopLng").value = settings.lng;
+        document.getElementById("enterRadius").value = settings.enterRadius;
+        document.getElementById("exitRadius").value = settings.exitRadius;
+      }
+
+      function init() {
+        fillSettingsInputs();
+        renderLogs();
+
+        setInterval(() => {
+          document.getElementById("liveClock").textContent = formatTime12(new Date());
+        }, 1000);
+
+        document.getElementById("btnCheckNow").addEventListener("click", () => {
+          if (!navigator.geolocation) return handleGeoError({ code: 2 });
+          navigator.geolocation.getCurrentPosition(handlePosition, handleGeoError, {
+            enableHighAccuracy: true,
+            timeout: 15000
+          });
+          showToast("جاري فحص الموقع...");
+        });
+
+        document.getElementById("btnToggleWatch").addEventListener("click", () => {
+          if (isWatching) stopWatch();
+          else startWatch();
+        });
+
+        document.getElementById("btnManualIn").addEventListener("click", () => recordAttendance("in", "دخول يدوي"));
+        document.getElementById("btnManualOut").addEventListener("click", () => recordAttendance("out", "خروج يدوي"));
+
+        document.getElementById("btnSaveSettings").addEventListener("click", () => {
+          const lat = parseCoord(document.getElementById("shopLat").value);
+          const lng = parseCoord(document.getElementById("shopLng").value);
+          const enterR = Number(document.getElementById("enterRadius").value) || 100;
+          const exitR = Number(document.getElementById("exitRadius").value) || 1000;
+          if (Number.isNaN(lat) || Number.isNaN(lng)) {
+            showToast("⚠️ تأكد من صحة إحداثيات Lat / Lng");
+            return;
+          }
+          settings = { lat, lng, enterRadius: enterR, exitRadius: exitR };
+          saveSettings();
+          fillSettingsInputs();
+          showToast("تم حفظ إعدادات الموقع بنجاح");
+        });
+
+        document.getElementById("btnSetCurrentAsShop").addEventListener("click", () => {
+          if (!navigator.geolocation) return handleGeoError({ code: 2 });
+          navigator.geolocation.getCurrentPosition((pos) => {
+            settings.lat = Number(pos.coords.latitude.toFixed(6));
+            settings.lng = Number(pos.coords.longitude.toFixed(6));
+            saveSettings();
+            fillSettingsInputs();
+            showToast("📌 تم تعيين موقعك الحالي كالمحل");
+          }, handleGeoError, { enableHighAccuracy: true, timeout: 15000 });
+        });
+
+        document.getElementById("btnClearLogs").addEventListener("click", () => {
+          logs = {};
+          saveLogs();
+          renderLogs();
+          showToast("تم مسح السجل");
+        });
+
+        startWatch();
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
